@@ -1,0 +1,11 @@
+.env*
+*.db*
+*.sqlite*
+*.pdf
+*.jpg
+*.zip
+backups/
+originals/
+attachments/
+node_modules/
+/*.json

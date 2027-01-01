@@ -1,0 +1,1 @@
+{"operator":{"role":"operator","passwordEnv":"OP_PASSWORD","pads":["900"],"layout":"demo/layout.json","units":{"900":1}},"chem":{"role":"chem","passwordEnv":"CHEM_PASSWORD","pads":["900"]}}
