@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 720">
+<defs><g id="pump" fill="#17191c" stroke="#17191c">
+<path d="M265 544L348 281L425 544H405L348 333L284 544ZM160 292L580 209L586 234L164 316ZM130 542H606V562H130Z"/>
+<path d="M580 182Q655 218 639 369L609 361L568 248Z"/>
+<path d="M631 350L627 488M170 300L223 477M303 460H391M321 410H376" stroke-width="6"/>
+<path d="M150 539V493H200V442H265V539M604 540V489H649V540"/>
+<circle cx="226" cy="480" r="44"/><circle cx="226" cy="480" r="30" fill="#ffca05"/><path d="M220 481L271 429" stroke-width="16"/>
+</g></defs>
+<circle cx="532" cy="341" r="224" fill="#ffe478"/>
+<path fill="#f3ae00" d="M0 465L96 440L362 480L723 404L800 414V720H0"/>
+<use href="#pump" transform="translate(-60 347) scale(.34)" opacity=".55"/>
+<path fill="#6e5314" d="M0 512L258 544L800 475V720H0"/>
+<use href="#pump"/>
+<path fill="#17191c" d="M0 590L249 541H610L800 559V720H0"/>
+<path stroke="#ffca05" opacity=".45" d="M0 670L800 578M0 686L800 586M0 710L800 595"/>
+</svg>
