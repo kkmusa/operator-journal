@@ -45,3 +45,36 @@ header{margin-bottom:12px}
 .units section b{font-size:18px}
 
 .batch{margin:14px 0}.batch .scroll{max-height:52dvh}.batch td{padding:4px}.batch input{width:86px;padding:8px}.batch td:last-child input{width:220px}.batch th:first-child{left:0;z-index:3}.batch td:first-child{font-weight:bold}
+@media screen{
+body{background:#f1f3f5;color:#181c22;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.land{isolation:isolate;position:relative;overflow:hidden;padding:32px;background:#ffca05;border-radius:22px;margin:16px 0}
+.land:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffca05 36%,transparent 68%),url(field.svg) right 48% / auto 169% no-repeat;z-index:-1}
+.land small{font-weight:800;font-size:10px;letter-spacing:1.6px;color:#473604}
+.land h1{margin:8px 0 14px;letter-spacing:-1.6px;font-size:38px;line-height:1}
+.land b{font-size:13px}
+.welcome{max-width:530px;margin:8vh auto;padding:20px;box-shadow:0 12px 50px #19233012}
+.welcome .land{margin:0;padding:24px 16px}
+.welcome button{width:100%;margin-bottom:8px;min-height:50px}
+.switch{background:#202327;border-radius:16px;padding:5px}
+.switch button:not(.on){color:white;background:transparent;border:0}
+.switch button.on,.pads button.on{background:#ffcb05;color:#151515}
+.cards{gap:14px}
+.cards .card{background:white;border:1px solid #e3e7ec;border-radius:18px;box-shadow:0 4px 14px #131c2706;margin:0;padding:18px}
+.padName{letter-spacing:-.6px;margin-bottom:12px;font-size:23px}
+.padName span{border-radius:50%;padding:5px 8px}
+.card small{display:block;color:#4e5864;line-height:1.45}
+.card .quick{width:100%;background:#24282e;color:white;font-size:14px;margin:4px 0}
+.card .link{width:100%;color:#515963}
+.meter{height:4px;border-radius:6px;overflow:hidden;background:#edf0f3;margin-top:12px}
+.meter i{display:block;background:#ffca05;height:100%}
+.scroll{background:white;border:1px solid #dee3e9;border-radius:15px}
+.scroll th{background:#272c33;color:white}
+.scroll tbody tr:nth-child(even){background:#f7f9fa}
+.finder{border:1px solid #dfe4ea;border-radius:14px;padding:15px}
+@media(max-width:760px){
+.land{padding:21px 14px}.land h1{font-size:29px}.land:before{background-size:100% 100%,auto 122%;background-position:center,right -41px center}
+.land b{font-size:11px}.land small{font-size:9px;letter-spacing:1px}
+.cards{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cards .card{padding:11px}.padName{font-size:18px}.card nav button{font-size:11px}
+}
+}
