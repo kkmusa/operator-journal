@@ -1,4 +1,4 @@
-const name='journal-pages-v1'
+const name='journal-pages-v2'
 const files=['./','./index.html','./app.js','./style.css','./icon.png','./field.svg','./manifest.json']
 self.oninstall=e=>e.waitUntil(caches.open(name).then(c=>c.addAll(files)).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(self.clients.claim())

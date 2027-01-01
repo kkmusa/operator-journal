@@ -8,14 +8,28 @@ const [pump,d,ext,z,buf,,,,,,p]=fields,N='Ндин верт., м',Q='Приём�
 let date=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),k='',tab='',data,rows,chem
 function login(){
  data=null;k='';tab='';rows=[]
- main.innerHTML='<section><h1>Журнал оператора</h1><p>Демоверсия без пароля. Записи доступны всем пользователям этого браузера и удаляются при очистке данных сайта. Не вводите рабочие данные.</p>'+btn('Оператор',"startDemo('operator')",'yellow')+btn('Химик',"startDemo('chem')")+'</section>'
+ const saved=!!localStorage.operatorPads
+ main.innerHTML='<section><h1>Журнал оператора</h1><p>Без пароля. Данные хранятся в этом браузере и удаляются при очистке сайта. Используйте личное устройство.</p>'+
+ (saved?btn('Мои кусты','openPads()','yellow'):'<label class="yellow" style="padding:14px;display:block;border-radius:12px;cursor:pointer">Загрузить мои кусты<input hidden style="display:none" type="file" onchange="loadPads(this.files[0])"></label>')+
+ '<h3>Демоверсия</h3>'+btn('Оператор',"startDemo('operator')")+btn('Химик',"startDemo('chem')")+'</section>'
 }
+async function loadPads(file){
+ if(!file)return
+ const bytes=await file.arrayBuffer()
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
+ if(digest!='d2c0e7b786bc0c67ef4089d1454c33dc7f497927924922a3b9b3ef0bb30a0493')return alert('Выберите исходный файл профиля из чата')
+ if(!localStorage.operatorPads)localStorage.operatorPads=new TextDecoder().decode(bytes)
+ openPads()
+}
+function openPads(){startDemo('personal')}
 function startDemo(role){sessionStorage.journalRole=role;refresh()}
 async function api(url,b={},headers={}){
- const role=sessionStorage.journalRole
+ const personal=sessionStorage.journalRole=='personal'
+ const role=personal?'operator':sessionStorage.journalRole
+ const storage=personal?'operatorPads':'journalDemo'
  if(url=='logout'){sessionStorage.removeItem('journalRole');return}
- if(!role)throw Error('Выберите профиль')
- const v=JSON.parse(localStorage.journalDemo||'null')||{pads:['900'],directory:{900:[{w:'90001',reported:true},{w:'90002',reported:true}]},units:{900:{count:1}},bg:{900:{count:1}},canStop:true,inventory:[],reference:[],rows:[],saved:[]}
+ if(!role||personal&&!localStorage[storage])throw Error('Выберите профиль')
+ const v=JSON.parse(localStorage[storage]||'null')||{pads:['900'],directory:{900:[{w:'90001',reported:true},{w:'90002',reported:true}]},units:{900:{count:1}},bg:{900:{count:1}},canStop:true,inventory:[],reference:[],rows:[],saved:[]}
  function add(k,kind,number,agzu){
   let x=v.inventory.find(i=>i.k==k&&i.kind==kind&&i.number==number)
   if(!x){x={k,kind,number};v.inventory.push(x)}
@@ -32,8 +46,8 @@ async function api(url,b={},headers={}){
   }
   v.saved.push(headers['x-entry'])
  }
- if(url!='data')localStorage.journalDemo=JSON.stringify(v)
- return {...v,role,user:'demo-'+role}
+ if(url!='data')localStorage[storage]=JSON.stringify(v)
+ return {...v,role,user:personal?'Мои кусты':'demo-'+role}
 }
 const pendingKey=user=>'pending:'+user
 const pending=user=>JSON.parse(localStorage.getItem(pendingKey(user))||'[]')
@@ -178,7 +192,7 @@ const unitName=n=>'АГЗУ '+n+(temporary()&&n=='1'?' · временная':''
 const agzus=(n=k)=>unique([...Array.from({length:data.units?.[n]?.count||0},(_,i)=>String(i+1)),...equipment('АГЗУ',n).map(r=>r.number),...get('АГЗУ',n).map(r=>r['Номер АГЗУ']).filter(Boolean)])
 const assigned=w=>equipment('Замер').find(r=>r.number==w)?.agzu||''
 function draw(){
- main.innerHTML='<header>'+brand+'<b class="push">/ Журнал оператора</b><small>'+(chem?'Химик':'Оператор')+' · '+esc(data.user)+'</small><input type="date" value="'+date+'" onchange="if(this.value){date=this.value;apply(data)}">'+btn('Обновить','refresh()')+btn('Выйти',"api('logout').then(login)")+'</header>'
+ main.innerHTML='<header>'+brand+'<b class="push">/ Журнал оператора</b><small>'+(chem?'Химик':'Оператор')+' · '+esc(data.user)+'</small><input type="date" value="'+date+'" onchange="if(this.value){date=this.value;apply(data)}">'+btn('Обновить','refresh()')+btn(data.user.startsWith('demo-')?'Мои кусты / Выход':'Выйти',"api('logout').then(login)")+'</header>'
  const count=pending(data.user).length
  main.innerHTML+='<div class="switch">'+btn('Мои кусты','go()',tab!='Шахматка'?'on':'')+btn('Шахматка',call('go',k||data.pads[0],'Шахматка'),tab=='Шахматка'?'on':'')+'</div>'+(count||!navigator.onLine?'<p class="tag">Без связи или ожидается отправка · '+count+' пакетов. Для синхронизации откройте журнал с интернетом.</p>':'')
  if(tab=='Шахматка'){board();return}
