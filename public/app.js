@@ -3,7 +3,7 @@ const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const btn=(t,a,c='')=>'<button type="button" class="'+c+'" onclick="'+esc(a)+'">'+esc(t)+'</button>'
 const call=(f,...a)=>f+'('+a.map(x=>JSON.stringify(x)).join(',')+')'
 const brand='<b class="brand"><img src="/icon.png">РОСНЕФТЬ</b>'
-const fields=['Насос','Нсп, м','Удлинение, м','Рзат','Рбуф','F, Гц','Ток, А','Загрузка, %','ЗСП','Уставка ЗСП','Рпр','Тпр, °C','Отпайка','Изоляция R','Ракт, кВт','Uвых, В','Программа','Состояние','Линия разрядки','Э/Э месяц']
+const fields=['Насос','Нсп, м','Удлинение, м','Рзат','Рбуф','F, Гц','Ток, А','Загрузка, %','ЗСП','Уставка ЗСП','Рпр','Тпр, °C','Отпайка','Изоляция R','Ракт, кВт','Uвых, В','Программа','Состояние','Линия разрядки','Э/Э месяц','Примечание']
 const [pump,d,ext,z,buf,,,,,,p]=fields,N='Ндин верт., м',Q='Приёмистость, м³/сут',S='Статус',states=['В работе','Остановлена','На разрядке','Требуется РНО','НЭК в работе','Утилизация','Перемычка','Уточнить'],pf=['БГ',S,Q]
 let date=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),k='',tab='',data,rows,chem
 async function api(url,b={},headers={}){
@@ -187,7 +187,7 @@ function draw(){
   if(get('БГ').length)body+=log(get('БГ').reverse())
  }
  else if(tab=='ППД'){tools=chem?'':btn('Из фото','scan()')+btn('+ Скважина ППД',"edit('','ППД')",'yellow');body=ppd(false)}
- else if(tab=='Рапорт'){tools=btn(shortReport?'Полный рапорт':'По образцу','shortReport=!shortReport;draw()')+btn('Скачать HTML','download()','yellow')+btn('Печать / PDF','print()')+(chem?'':btn('+ Комментарий',"eventForm('Рапорт')"));body=report()}
+ else if(tab=='Рапорт'){tools=btn(shortReport?'Полный рапорт':'По образцу','shortReport=!shortReport;draw()')+btn('Скачать Excel по образцу','excelReport()','yellow')+btn('Скачать HTML','download()')+btn('Печать / PDF','print()')+(chem?'':btn('+ Комментарий',"eventForm('Рапорт')"));body=report()}
  else{let types=tab=='Химия'?['УДЭ','БРХ','Закачка']:[tab];if(chem==(tab=='Химия'))tools=types.map(t=>btn('+ '+(t=='АГЗУ'?'Событие / давление':t),call('eventForm',t),'yellow')).join('');body=log(get().filter(r=>types.includes(r.type)).reverse())}
  out.innerHTML='<div class="row no">'+tools+'</div>'+body
 }
@@ -276,7 +276,7 @@ function ppd(printing){
 function log(a){return a.map(r=>'<section><small>'+esc(r.date)+' · '+esc(r.user)+' '+(r.time?new Date(r.time).toLocaleTimeString('ru'):'')+'</small><h3>'+esc(r.type)+' '+esc(r.w)+'</h3><p>'+Object.entries({...r,[N]:level(r)}).filter(([f,v])=>v&&!['type','k','w','date','user','time','sample','source'].includes(f)).map(([f,v])=>esc(f)+' <b>'+esc(v)+'</b>').join(' &nbsp; · &nbsp; ')+'</p></section>').join('')||'<p>Записей пока нет</p>'}
 function modal(title,content,submit){dlg.innerHTML='<div class="row"><h2 class="push">'+esc(title)+'</h2>'+btn('×','dlg.close()')+'</div><form>'+content+(submit?'<button class="yellow">Сохранить</button>':'')+'</form>';dlg.showModal();dlg.scrollTop=0;dlg.querySelector('form').onsubmit=e=>{e.preventDefault();if(submit)submit(Object.fromEntries(new FormData(e.target)))}}
 function board(){
- main.innerHTML+='<h1>Шахматка</h1><input class="finder" type="search" placeholder="Найти скважину по всем кустам" oninput="findWell(this.value)"><div id="matches"></div><div class="pads">'+data.pads.map(n=>btn(n,call('go',n,'Шахматка'),n==k?'on':'')).join('')+'</div><div class="row"><h2 class="push">Куст '+esc(k)+'</h2>'+(!chem?btn('Из фото','scan()')+btn('+ Замер','edit()','yellow'):'')+btn('Рапорт',call('go',k,'Рапорт'))+'</div><div id="body">'+matrix(false)+'</div>'
+ main.innerHTML+='<h1>Шахматка</h1><input class="finder" type="search" placeholder="Найти скважину по всем кустам" oninput="findWell(this.value)"><div id="matches"></div><div class="pads">'+data.pads.map(n=>btn(n,call('go',n,'Шахматка'),n==k?'on':'')).join('')+'</div><div class="row"><h2 class="push">Куст '+esc(k)+'</h2>'+(!chem?btn('Из фото','scan()')+btn('+ Замер','edit()')+btn('Внести рапорт','enterReport()','yellow'):'')+btn('Скачать Excel','excelReport()')+btn('Рапорт',call('go',k,'Рапорт'))+'</div><div id="body">'+matrix(false)+'</div>'
 }
 function findWell(q){
  q=norm(q)
@@ -308,12 +308,102 @@ function historyWell(n,w){
  })
  dlg.insertAdjacentHTML('beforeend','<h3>История и замечания</h3>'+log(entries)+archive().filter(x=>x.w==w).map(x=>'<h3>Архив ППД</h3>'+log([x])).join(''))
 }
-function compact(){
- const headers=['Скв.','F, Гц','I, А','Загр. %','ЗСП','Рпр','Тпр','R','Ракт, кВт','Uвых, В','Программа','Ндин, м','Состояние','Примечание']
- return table(headers,wells('Замер').map(w=>{
- const r=daily(w)
- return [esc(w),...[fields[5],fields[6],fields[7],fields[8],p,fields[11],fields[13],fields[14],fields[15],'Программа'].map(f=>esc(r[f]||'—')),esc(level(r)||'—'),statusChip(w,true),esc(get('Заметка').filter(x=>x.w==w&&x.date==date).map(x=>x.Текст).join(', '))]
+const reportKeys=[5,6,7,8,10,11,13,14,15,16,20].map(i=>fields[i])
+const reportHeads=['Скважина','Частота, Гц','Ток, А','Загрузка / защита, %','ТМС давл., атм','ТМС темп., °C','Изоляция, кОм','cos φ','Активная мощ., кВт','Вых. напр., В','Работа × простой (мин × мин)','Примечание']
+function reportRows(){
+ return wells('Замер').map(w=>{
+  const r=daily(w),s=statusEvent(w)?.Состояние||r.Состояние
+  const notes=[s&&s!='В работе'?s:'',r.Примечание,...get('Заметка').filter(x=>x.w==w&&x.date==date).map(x=>x.Текст)]
+  const [f,i,l,a,pr,t,res,power,u,prog]=reportKeys.map(key=>r[key]||'')
+  return [w,f,i,l||a?(l||'—')+'/'+(a||'—'):'',pr,t,res,'',power,u,prog,notes.filter(Boolean).join(' · ')]
+ })
+}
+function compact(){return table(reportHeads,reportRows().map(row=>row.map(v=>esc(v||'—'))))}
+function enterReport(){
+ const ws=wells('Замер')
+ if(!ws.length)return alert('Сначала добавьте добывающие скважины')
+ const grid=table(['Скв.',...reportKeys],ws.map(w=>{
+  const r=daily(w)
+  return [esc(w)+(isDown(statusEvent(w))?'<br>'+statusChip(w,true):''),...reportKeys.map((key,i)=>
+   '<input aria-label="'+esc(w+' '+key)+'" '+(i<6||i==7||i==8?'inputmode="decimal" ':'')+'value="'+esc(r[key])+'">')]
  }))
+ modal('Рапорт · куст '+k+' · '+date.split('-').reverse().join('.'),
+ '<small>Заполните нужные строки. Пролистайте вправо до примечаний. Загрузку и ЗСП вносите отдельно. Косинус не нужен.</small><div class="batch">'+grid+'</div>',async()=>{
+  const changes=[]
+  for(const [index,tr] of [...dlg.querySelectorAll('tbody tr')].entries()){
+   const w=ws[index],entry={type:'Замер',w,k,date}
+   let changed=false
+   for(const [j,el] of [...tr.querySelectorAll('input')].entries()){
+    const v=el.value.trim()
+    if(v===el.defaultValue)continue
+    if(el.inputMode=='decimal'&&v&&!/^-?\d+([.,]\d+)?$/.test(v)){
+     el.focus();return alert('Проверьте '+reportKeys[j]+' по скважине '+w)
+    }
+    entry[reportKeys[j]]=v
+    changed=true
+   }
+   if(changed)changes.push(entry)
+  }
+  if(changes.length)await save(changes)
+  else dlg.close()
+  shortReport=true
+  go(k,'Рапорт')
+ })
+}
+// Store UTF-8 OOXML parts without compression so export also works offline.
+function reportZip(parts){
+ const enc=new TextEncoder(),body=[],central=[]
+ const le=(n,size=4)=>Array.from({length:size},(_,i)=>(n>>>(8*i))&255),word=n=>le(n,2)
+ let offset=0
+ for(const [path,xml] of Object.entries(parts)){
+  const name=enc.encode(path),bytes=enc.encode(xml)
+  let crc=-1
+  for(const byte of bytes){
+   crc^=byte
+   for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)
+  }
+  const common=[20,0,0,0,0,0,0,0,33,0,...le(~crc),...le(bytes.length),...le(bytes.length),...word(name.length),0,0]
+  const header=new Uint8Array([80,75,3,4,...common,...name])
+  body.push(header,bytes)
+  central.push(80,75,1,2,20,0,...common,...Array(10).fill(0),...le(offset),...name)
+  offset+=header.length+bytes.length
+ }
+ const count=word(body.length/2)
+ return new Blob([...body,new Uint8Array(central),new Uint8Array([80,75,5,6,0,0,0,0,...count,...count,...le(central.length),...le(offset),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+}
+function excelReport(){
+ const lines=reportRows()
+ if(!lines.length)return alert('Нет добывающих скважин')
+ if(!lines.some(row=>row.slice(1).some(Boolean))&&!confirm('Замеров нет. Скачать пустой бланк?'))return
+ const ns='http://schemas.openxmlformats.org/',sheetNS=ns+'spreadsheetml/2006/main',rel=ns+'officeDocument/2006/relationships'
+ const types='application/vnd.openxmlformats-officedocument.spreadsheetml.'
+ const links=items=>'<Relationships xmlns="'+ns+'package/2006/relationships">'+items.map(([t,path],i)=>'<Relationship Id="r'+i+'" Type="'+rel+'/'+t+'" Target="'+path+'"/>').join('')+'</Relationships>'
+ const widths=[13,11,10,15,12,12,13,8,14,12,19,26]
+ const cell=(value,j,n,style)=>{
+  const ref=String.fromCharCode(65+j)+n
+  const numeric=[1,2,4,5,6,8,9].includes(j)&&/^-?\d+([.,]\d+)?$/.test(value)
+  const text=esc(value).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'')
+  return '<c r="'+ref+'" s="'+style+'" '+(numeric?'t="n"><v>'+num(value)+'</v>':'t="inlineStr"><is><t xml:space="preserve">'+text+'</t></is>')+'</c>'
+ }
+ const row=(n,h,content)=>'<row r="'+n+'" ht="'+h+'" customHeight="1">'+content+'</row>'
+ const title=row(1,32,cell('Куст № '+k,0,1,3)+cell(date.split('-').reverse().join('.'),9,1,4))
+ const grid=[reportHeads,...lines].map((line,i)=>row(i+2,i?Math.min(400,22*Math.ceil((line[11].length+1)/22)):48,line.map((v,j)=>cell(v,j,i+2,i?1:2)).join(''))).join('')
+ const cols=widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')
+ const formats=[[0,0,'center'],[0,1,'center'],[1,1,'center'],[2,0,'left'],[0,0,'right']].map(([f,b,a])=>'<xf numFmtId="0" fontId="'+f+'" fillId="0" borderId="'+b+'" xfId="0" applyAlignment="1" applyFont="1" applyBorder="1"><alignment horizontal="'+a+'" vertical="center" wrapText="1"/></xf>').join('')
+ const edges=['left','right','top','bottom'].map(e=>'<'+e+' style="thin"/>').join('')
+ const file=reportZip({
+  '[Content_Types].xml':'<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+types+'sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="'+types+'styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="'+types+'worksheet+xml"/></Types>',
+  '_rels/.rels':links([['officeDocument','xl/workbook.xml']]),
+  'xl/workbook.xml':'<workbook xmlns="'+sheetNS+'" xmlns:r="'+rel+'"><sheets><sheet name="Рапорт" sheetId="1" r:id="r0"/></sheets></workbook>',
+  'xl/_rels/workbook.xml.rels':links([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']]),
+  'xl/styles.xml':'<styleSheet xmlns="'+sheetNS+'"><fonts count="3"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><sz val="17"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="2"><border/><border>'+edges+'</border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5">'+formats+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+  'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+sheetNS+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="2" topLeftCell="B3" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>'+cols+'</cols><sheetData>'+title+grid+'</sheetData><mergeCells count="2"><mergeCell ref="A1:I1"/><mergeCell ref="J1:L1"/></mergeCells><pageMargins left="0.25" right="0.25" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>'
+ })
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(file)
+ a.download='Рапорт-'+k+'-'+date+'.xlsx'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 function input(f,v='',options,required=false){let name=' name="'+esc(f)+'" '+(required?'required':'')
  return options?'<select'+name+'>'+options.map(o=>'<option '+(o==v?'selected':'')+'>'+esc(o)+'</option>').join('')+'</select>':'<input'+name+' value="'+esc(v)+'">'}

@@ -43,3 +43,5 @@ header{margin-bottom:12px}
 .units section p{color:#5d6470;font-size:14px}
 .units .link{margin-top:8px}
 .units section b{font-size:18px}
+
+.batch{margin:14px 0}.batch .scroll{max-height:52dvh}.batch td{padding:4px}.batch input{width:86px;padding:8px}.batch td:last-child input{width:220px}.batch th:first-child{left:0;z-index:3}.batch td:first-child{font-weight:bold}

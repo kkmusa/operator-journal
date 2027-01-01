@@ -1,0 +1,7 @@
+{
+  "name": "Журнал оператора",
+  "image": "node:24-bookworm",
+  "forwardPorts": [3000],
+  "portsAttributes": {"3000":{"label":"Журнал оператора","onAutoForward":"openBrowser"}},
+  "postStartCommand": "bash .devcontainer/start.sh"
+}
